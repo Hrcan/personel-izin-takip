@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personel İzin Takip</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">İZ</div>
+        <div>
+          <h1>Personel İzin Takip</h1>
+          <p>Ekip arkadaşlarının izinlerini görüntüle ve kendi izin tarihini seç</p>
+        </div>
+      </div>
+      <div id="activeUserPill" class="muted"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid-employee">
+      <!-- Sol Panel: Kimlik Seçimi & İzin Talebi -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">İzin Talebi Oluştur</h2>
+            <p class="card-subtitle">Ekibini ve adını seçerek izin tarihini gir</p>
+          </div>
+        </div>
+
+        <form id="leaveForm">
+          <div class="form-group">
+            <label for="teamSelect">Ekibiniz</label>
+            <select id="teamSelect" required>
+              <option value="">Yükleniyor...</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="employeeSelect">Adınız Soyadınız</label>
+            <select id="employeeSelect" required disabled>
+              <option value="">Önce ekip seçiniz</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="startDate">Başlangıç Tarihi</label>
+              <input type="date" id="startDate" required />
+            </div>
+            <div class="form-group">
+              <label for="endDate">Bitiş Tarihi</label>
+              <input type="date" id="endDate" required />
+            </div>
+          </div>
+
+          <div id="dayCountInfo" class="muted" style="margin:-6px 0 12px;"></div>
+
+          <div id="overlapPreview" class="alert alert-warning" style="display:none;"></div>
+
+          <div class="form-group">
+            <label for="leaveType">İzin Türü</label>
+            <select id="leaveType">
+              <option value="Yıllık İzin">Yıllık İzin</option>
+              <option value="Mazeret İzni">Mazeret İzni</option>
+              <option value="Hastalık İzni">Hastalık İzni</option>
+              <option value="Ücretsiz İzin">Ücretsiz İzin</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="leaveNote">Açıklama (Opsiyonel)</label>
+            <textarea id="leaveNote" maxlength="500" placeholder="Kısa bir not ekleyebilirsiniz..."></textarea>
+          </div>
+
+          <button type="submit" id="submitBtn" class="btn btn-primary btn-block">
+            İzin Talebini Kaydet
+          </button>
+        </form>
+      </section>
+
+      <!-- Sağ Panel: Ekip Takvimi ve Listeler -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="teamCalendarTitle">Ekip İzin Takvimi</h2>
+            <p class="card-subtitle" id="teamCalendarSubtitle">Sadece seçili ekibinizdeki arkadaşların izinleri görüntülenir</p>
+          </div>
+          <div class="calendar-controls">
+            <button type="button" class="btn btn-secondary btn-sm" id="prevMonthBtn">◀ Önceki</button>
+            <span class="calendar-month-label" id="monthLabel"></span>
+            <button type="button" class="btn btn-secondary btn-sm" id="nextMonthBtn">Sonraki ▶</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="todayBtn">Bugün</button>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button type="button" class="tab-btn active" data-tab="calendar">Takvim Görünümü</button>
+          <button type="button" class="tab-btn" data-tab="teamList">Ekip İzin Listesi</button>
+          <button type="button" class="tab-btn" data-tab="myLeaves">Kendi İzinlerim</button>
+        </div>
+
+        <div id="tab-calendar">
+          <div id="calendarContainer"></div>
+          <div class="muted" style="margin-top:10px;display:flex;gap:16px;flex-wrap:wrap;">
+            <span>● Kesik çizgi: Onay bekliyor</span>
+            <span>● Düz çizgi: Onaylandı</span>
+            <span>● Kırmızı çerçeve: Aynı gün birden fazla ekip arkadaşı izinli</span>
+          </div>
+        </div>
+
+        <div id="tab-teamList" style="display:none;">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Personel</th>
+                  <th>Tarih Aralığı</th>
+                  <th>Gün</th>
+                  <th>Tür</th>
+                  <th>Durum</th>
+                </tr>
+              </thead>
+              <tbody id="teamLeavesBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="tab-myLeaves" style="display:none;">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tarih Aralığı</th>
+                  <th>Gün</th>
+                  <th>Tür</th>
+                  <th>Açıklama</th>
+                  <th>Durum</th>
+                  <th>İşlem</th>
+                </tr>
+              </thead>
+              <tbody id="myLeavesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/employee.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+bin/
+obj/
+publish/
+logs/
+App_Data/*.db
+App_Data/*.db-shm
+App_Data/*.db-wal
+.vs/
+*.user
+*.suo
+.DS_Store

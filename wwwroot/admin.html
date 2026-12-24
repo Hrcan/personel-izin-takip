@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Paneli — Personel İzin Takip</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon admin">AD</div>
+        <div>
+          <h1>İzin Yönetimi — Admin Paneli</h1>
+          <p>Tüm ekipler, çakışma uyarıları, personel ve ekip atamaları</p>
+        </div>
+      </div>
+      <div class="toolbar-group">
+        <button type="button" class="btn btn-secondary btn-sm" id="exportCsvBtn">Excel (CSV) İndir</button>
+        <button type="button" class="btn btn-primary btn-sm" id="refreshAllBtn">Yenile</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPI Kartları -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Toplam Ekip</div>
+        <div class="kpi-value" id="kpiTeams">0</div>
+        <div class="kpi-meta">Aktif yönetilen ekip</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Toplam Personel</div>
+        <div class="kpi-value" id="kpiEmployees">0</div>
+        <div class="kpi-meta" id="kpiAdminsMeta">0 admin yetkili</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Bekleyen Talepler</div>
+        <div class="kpi-value" id="kpiPending">0</div>
+        <div class="kpi-meta" id="kpiMonthMeta">Seçili ay</div>
+      </div>
+      <div class="kpi-card" id="kpiConflictCard">
+        <div class="kpi-label">Çakışan Gün Sayısı</div>
+        <div class="kpi-value" id="kpiConflicts">0</div>
+        <div class="kpi-meta" id="kpiConflictMeta">Aynı tarihte çoklu izin</div>
+      </div>
+    </section>
+
+    <!-- Çakışma Uyarı Merkezi -->
+    <section id="conflictPanel" class="conflict-panel" style="display:none;">
+      <div class="conflict-panel-header">
+        <div class="conflict-panel-title">
+          <span class="badge badge-conflict">ÇAKIŞMA UYARISI</span>
+          <span id="conflictPanelSummary">Aynı tarih için birden fazla izin seçimi tespit edildi</span>
+        </div>
+        <span class="muted">Ekip bazlı günlük izin limitini aşan kayıtlar</span>
+      </div>
+      <div id="conflictList" class="conflict-list"></div>
+    </section>
+
+    <!-- Ana Yönetim Kartı -->
+    <section class="card">
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="leaves">İzinler &amp; Takvim</button>
+        <button type="button" class="tab-btn" data-tab="employees">Personel Yönetimi</button>
+        <button type="button" class="tab-btn" data-tab="teams">Ekip Yönetimi</button>
+      </div>
+
+      <!-- SEKME 1: İZİNLER & TAKVİM -->
+      <div id="tab-leaves">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <select id="filterLeaveTeam"></select>
+            <select id="filterLeaveStatus">
+              <option value="">Tüm Durumlar</option>
+              <option value="Beklemede">Beklemede</option>
+              <option value="Onaylandı">Onaylandı</option>
+              <option value="Reddedildi">Reddedildi</option>
+            </select>
+          </div>
+          <div class="calendar-controls">
+            <button type="button" class="btn btn-secondary btn-sm" id="adminPrevMonth">◀ Önceki</button>
+            <span class="calendar-month-label" id="adminMonthLabel"></span>
+            <button type="button" class="btn btn-secondary btn-sm" id="adminNextMonth">Sonraki ▶</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="adminTodayBtn">Bugün</button>
+          </div>
+        </div>
+
+        <div id="adminCalendarContainer" style="margin-bottom:20px;"></div>
+
+        <h3 class="card-title" style="margin-bottom:10px;">İzin Kayıtları</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ekip</th>
+                <th>Personel</th>
+                <th>Tarih Aralığı</th>
+                <th>Gün</th>
+                <th>Tür &amp; Not</th>
+                <th>Durum</th>
+                <th>İşlemler</th>
+              </tr>
+            </thead>
+            <tbody id="adminLeavesBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SEKME 2: PERSONEL YÖNETİMİ -->
+      <div id="tab-employees" style="display:none;">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <input type="search" id="empSearchInput" placeholder="İsim veya unvan ara..." />
+            <select id="filterEmpTeam"></select>
+            <select id="filterEmpRole">
+              <option value="">Tüm Roller</option>
+              <option value="admin">Sadece Adminler</option>
+              <option value="staff">Standart Personel</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-primary" id="addEmployeeBtn">+ Yeni Personel Ekle</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ad Soyad</th>
+                <th>Unvan</th>
+                <th>Ekip</th>
+                <th>Rol / Yetki</th>
+                <th>İşlemler</th>
+              </tr>
+            </thead>
+            <tbody id="employeesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SEKME 3: EKİP YÖNETİMİ -->
+      <div id="tab-teams" style="display:none;">
+        <div class="toolbar">
+          <div>
+            <h3 class="card-title">Ekipler</h3>
+            <p class="card-subtitle">Her ekip için aynı gün maksimum izinli kişi limitini belirleyebilirsiniz</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="addTeamBtn">+ Yeni Ekip Ekle</button>
+        </div>
+        <div id="teamsGrid" class="teams-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PERSONEL EKLE / DÜZENLE MODALI -->
+  <div id="employeeModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="employeeModalTitle">Yeni Personel Ekle</h3>
+        <button type="button" class="btn btn-secondary btn-sm" data-close-modal="employeeModal">✕</button>
+      </div>
+      <form id="employeeForm">
+        <div class="modal-body">
+          <input type="hidden" id="empId" />
+          <div class="form-group">
+            <label for="empFullName">Ad Soyad</label>
+            <input type="text" id="empFullName" required maxlength="150" placeholder="Örn: Ayşe Demir" />
+          </div>
+          <div class="form-group">
+            <label for="empTitle">Unvan (Opsiyonel)</label>
+            <input type="text" id="empTitle" maxlength="120" placeholder="Örn: Kıdemli Uzman" />
+          </div>
+          <div class="form-group">
+            <label for="empTeamId">Ekip Seçimi</label>
+            <select id="empTeamId" required></select>
+          </div>
+          <div class="form-group">
+            <label class="checkbox-row" for="empIsAdmin">
+              <input type="checkbox" id="empIsAdmin" />
+              <div>
+                <strong>Admin / Yönetici Yetkisi</strong>
+                <div class="muted">Bu personeli ekip yöneticisi / admin olarak işaretle</div>
+              </div>
+            </label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="employeeModal">Vazgeç</button>
+          <button type="submit" class="btn btn-primary">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- EKİP EKLE / DÜZENLE MODALI -->
+  <div id="teamModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="teamModalTitle">Yeni Ekip Ekle</h3>
+        <button type="button" class="btn btn-secondary btn-sm" data-close-modal="teamModal">✕</button>
+      </div>
+      <form id="teamForm">
+        <div class="modal-body">
+          <input type="hidden" id="teamId" />
+          <div class="form-group">
+            <label for="teamName">Ekip Adı</label>
+            <input type="text" id="teamName" required maxlength="120" placeholder="Örn: İnsan Kaynakları Ekibi" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="teamColor">Ekip Rengi</label>
+              <input type="color" id="teamColor" value="#2563eb" style="height:40px;padding:4px;" />
+            </div>
+            <div class="form-group">
+              <label for="teamMaxConcurrent">Aynı Gün Max İzinli Kişi</label>
+              <input type="number" id="teamMaxConcurrent" min="1" max="50" value="1" required />
+            </div>
+          </div>
+          <p class="muted" style="margin:0;">
+            Varsayılan değer <strong>1</strong>'dir: Aynı gün bu ekipten 2 veya daha fazla kişi izin seçerse çakışma uyarısı verilir.
+          </p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="teamModal">Vazgeç</button>
+          <button type="submit" class="btn btn-primary">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- İZİN DÜZENLE MODALI -->
+  <div id="leaveModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>İzin Kaydını Düzenle</h3>
+        <button type="button" class="btn btn-secondary btn-sm" data-close-modal="leaveModal">✕</button>
+      </div>
+      <form id="editLeaveForm">
+        <div class="modal-body">
+          <input type="hidden" id="editLeaveId" />
+          <div class="muted" id="editLeavePersonLabel" style="margin-bottom:12px;font-weight:600;"></div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="editLeaveStart">Başlangıç Tarihi</label>
+              <input type="date" id="editLeaveStart" required />
+            </div>
+            <div class="form-group">
+              <label for="editLeaveEnd">Bitiş Tarihi</label>
+              <input type="date" id="editLeaveEnd" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="editLeaveType">İzin Türü</label>
+              <select id="editLeaveType">
+                <option value="Yıllık İzin">Yıllık İzin</option>
+                <option value="Mazeret İzni">Mazeret İzni</option>
+                <option value="Hastalık İzni">Hastalık İzni</option>
+                <option value="Ücretsiz İzin">Ücretsiz İzin</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="editLeaveStatus">Durum</label>
+              <select id="editLeaveStatus">
+                <option value="Beklemede">Beklemede</option>
+                <option value="Onaylandı">Onaylandı</option>
+                <option value="Reddedildi">Reddedildi</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="editLeaveNote">Açıklama</label>
+            <textarea id="editLeaveNote" maxlength="500"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="leaveModal">Vazgeç</button>
+          <button type="submit" class="btn btn-primary">Güncelle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>
