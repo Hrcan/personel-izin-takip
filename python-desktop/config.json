@@ -1,0 +1,6 @@
+{
+  "shared_data_dir": "./ortak_veri",
+  "db_filename": "izin_takip.db",
+  "auto_backup_enabled": true,
+  "max_backups": 30
+}

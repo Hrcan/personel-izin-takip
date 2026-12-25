@@ -33,6 +33,12 @@ Ardından tarayıcıdan açın:
 - Personel Sayfası: `http://localhost:5000/`
 - Admin Paneli: `http://localhost:5000/admin`
 
-## Windows IIS Kurulumu
+## Windows IIS Kurulumu (Web Sürümü)
 
 Adım adım IIS kurulumu, Hosting Bundle, Application Pool, `App_Data` izinleri ve sorun giderme için **[IIS-KURULUM.md](./IIS-KURULUM.md)** dosyasına bakın.
+
+---
+
+## Python Masaüstü Sürümü (Ortak Ağ Klasörü — IIS Gerektirmez)
+
+IIS kullanmadan ortak ağ klasöründen çalışan iki ayrı masaüstü uygulaması (`PersonelIzin.exe` ve `AdminPanel.exe`) `python-desktop/` klasöründedir. Detaylı kurulum ve `.exe` oluşturma adımları için **[python-desktop/KURULUM-PYTHON.md](./python-desktop/KURULUM-PYTHON.md)** dosyasına bakın.

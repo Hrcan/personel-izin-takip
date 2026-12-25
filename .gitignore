@@ -9,3 +9,9 @@ App_Data/*.db-wal
 *.user
 *.suo
 .DS_Store
+__pycache__/
+*.pyc
+python-desktop/ortak_veri/
+python-desktop/build/
+python-desktop/dist/
+python-desktop/*.spec
