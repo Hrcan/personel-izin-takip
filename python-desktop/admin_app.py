@@ -7,10 +7,13 @@ from db_core import LeaveDatabase, format_date_tr
 from ui_widgets import MonthlyCalendarFrame, apply_modern_style, format_month_tr
 
 
+APP_VERSION = "1.2.0"
+
+
 class AdminApp(tk.Tk):
     def __init__(self, data_dir: str = None):
         super().__init__()
-        self.title("Admin Paneli — Personel İzin Takip")
+        self.title(f"Admin Paneli — Personel İzin Takip v{APP_VERSION}")
         self.geometry("1340x820")
         self.minsize(1100, 700)
         apply_modern_style(self)

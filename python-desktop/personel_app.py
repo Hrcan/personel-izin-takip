@@ -11,10 +11,13 @@ from ui_widgets import MonthlyCalendarFrame, apply_modern_style, format_month_tr
 USER_PREFS_PATH = Path.home() / ".personel_izin_user.json"
 
 
+APP_VERSION = "1.2.0"
+
+
 class PersonelApp(tk.Tk):
     def __init__(self, data_dir: str = None):
         super().__init__()
-        self.title("Personel İzin Takip")
+        self.title(f"Personel İzin Takip v{APP_VERSION}")
         self.geometry("1240x760")
         self.minsize(1020, 660)
         apply_modern_style(self)
